@@ -1,0 +1,24 @@
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Environment and secrets
+.env
+.env.*
+
+# OS
+.DS_Store
+
+# Model weights and cache
+*.pt
+*.pth
+*.onnx
+
+# Temporary files
+*.log
