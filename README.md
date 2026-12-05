@@ -2,12 +2,12 @@
 
 Đồ án môn học **CS232** (Tính toán đa phương tiện): xây dựng và so sánh hiệu quả truy vấn ảnh tương đồng (Top-5) giữa phương pháp đặc trưng truyền thống (**HSV Color Histogram**) và mô hình ngôn ngữ – thị giác (**VLM / CLIP**) trên tập 50 ảnh hoạt động gia đình (10 nhóm).
 
-**Bài toán:** cho một ảnh sinh hoạt gia đình, tìm 5 ảnh có cùng hoạt động chính. Hai ảnh tương tự nếu cùng một hoạt động, bất kể người, màu sắc hay bối cảnh. Mỗi ảnh chỉ thuộc một nhóm; ảnh mơ hồ bị loại.
+**Bài toán:** Cho một ảnh sinh hoạt gia đình, tìm 5 ảnh có cùng hoạt động chính. Hai ảnh tương tự nếu cùng một hoạt động, bất kể người, màu sắc hay bối cảnh. Mỗi ảnh chỉ thuộc một nhóm; ảnh mơ hồ bị loại.
 
 ## 1. Thành viên nhóm & Phân công
 
 - **Hồ Quốc Trung**: thu thập 25 ảnh nhóm 1–5 (`img_01` – `img_25`), pipeline CLIP (`src/clip_embedding.py`), chạy thí nghiệm (`src/run_all.py`), demo (`src/demo.py`) và quay video báo cáo.
-- **Đạt**: thu thập 25 ảnh nhóm 6–10 (`img_26` – `img_50`), hoàn thiện `dataset/metadata.csv`, pipeline HSV Histogram (`src/histogram.py`), truy vấn (`src/retrieval.py`), hàm Hit@5 (`src/evaluation.py`), kiểm tra bài nộp (ZIP).
+- **Nguyễn Quốc Đạt**: thu thập 25 ảnh nhóm 6–10 (`img_26` – `img_50`), hoàn thiện `dataset/metadata.csv`, pipeline HSV Histogram (`src/histogram.py`), truy vấn (`src/retrieval.py`), hàm Hit@5 (`src/evaluation.py`), kiểm tra bài nộp (ZIP).
 - **Chung**: rà nhãn chéo, chốt 10 truy vấn, README.
 
 ## 2. Cấu trúc thư mục
