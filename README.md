@@ -71,8 +71,8 @@ Lần đầu chạy CLIP cần mạng để tải mô hình.
 
 ## 6. Kết quả thực nghiệm & Nhận xét
 
-| Phương pháp                   | Độ đo         | Hit@5 | Số truy vấn đạt (/10) |
-| :---------------------------- | :------------ | :---: | :-------------------: |
+| Phương pháp                   | Độ đo         | Hit@5 | 
+| :---------------------------- | :------------ | :---: | 
 | HSV Color Histogram (`8x8x8`) | Correlation   | 4/10  |
 | HSV Color Histogram (`8x8x8`) | Bhattacharyya | 4/10  |
 | CLIP Embedding                | Cosine        | 8/10  |
