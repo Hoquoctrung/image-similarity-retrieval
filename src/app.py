@@ -1,4 +1,7 @@
+import io
 import os
+import sys
+import hashlib
 import cv2
 import numpy as np
 import pandas as pd
@@ -6,6 +9,13 @@ import streamlit as st
 import torch
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
+
+# The interactive selector lives in app/; crop helpers live beside this file.
+PROJECT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(PROJECT_DIR, "app"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from crop_component import rect_selector
+from image_crop import clamp_pixel_coords, image_to_data_url, load_rgb_image
 
 # Cấu hình trang web
 st.set_page_config(page_title="CS232 - Image Similarity Retrieval", layout="wide")
@@ -137,18 +147,38 @@ if mode == "Tìm bằng Hình ảnh (Image-to-Image)":
         )
 
         query_img = None
+        query_image_id = None
         query_id = None
         if src_choice == "Chọn từ dataset (50 ảnh)":
             selected_file = st.selectbox("Ảnh truy vấn:", image_files, index=5)  # mặc định img_06.jpg
+            query_path = os.path.join(IMAGES_DIR, selected_file)
+            query_img = load_rgb_image(query_path)
+            query_image_id = f"sample_{selected_file}_{os.path.getsize(query_path)}"
             query_id = os.path.splitext(selected_file)[0]
-            query_img = Image.open(os.path.join(IMAGES_DIR, selected_file)).convert("RGB")
         else:
             uploaded = st.file_uploader("Tải ảnh lên (jpg, png):", type=["jpg", "jpeg", "png"])
             if uploaded:
-                query_img = Image.open(uploaded).convert("RGB")
+                raw_bytes = uploaded.getvalue()
+                query_img = load_rgb_image(io.BytesIO(raw_bytes))
+                query_image_id = f"upload_{hashlib.md5(raw_bytes).hexdigest()}"
 
         if query_img is not None:
-            st.image(query_img, caption="Ảnh truy vấn", use_container_width=True)
+            st.markdown("**Khoanh vùng tìm kiếm (kéo chuột trên ảnh)**")
+            query_w, query_h = query_img.size
+            rect = rect_selector(
+                image_id=query_image_id,
+                image_url=image_to_data_url(query_img),
+                orig_width=query_w,
+                orig_height=query_h,
+                key=f"rect_{query_image_id}",
+            )
+            coords = clamp_pixel_coords(rect, query_w, query_h) if rect else None
+            if coords:
+                query_img = query_img.crop(coords)
+                st.image(query_img, caption="Vùng ảnh đang dùng để tìm kiếm", use_container_width=True)
+                st.caption(f"Vùng chọn: ({coords[0]}, {coords[1]}) → ({coords[2]}, {coords[3]}) · {query_img.width}×{query_img.height} px")
+            else:
+                st.image(query_img, caption="Toàn bộ ảnh truy vấn", use_container_width=True)
 
     with col_right:
         st.subheader(f"Top-{top_k} ảnh tương đồng nhất ({method})")

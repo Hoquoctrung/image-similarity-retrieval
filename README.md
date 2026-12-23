@@ -8,7 +8,7 @@
 
 - **Hồ Quốc Trung**: thu thập 25 ảnh nhóm 1–5 (`img_01` – `img_25`), pipeline CLIP (`src/clip_embedding.py`), chạy thí nghiệm (`src/run_all.py`), demo (`src/demo.py`) và quay video báo cáo.
 - **Nguyễn Quốc Đạt**: thu thập 25 ảnh nhóm 6–10 (`img_26` – `img_50`), hoàn thiện `dataset/metadata.csv`, pipeline HSV Histogram (`src/histogram.py`), truy vấn (`src/retrieval.py`), hàm Hit@5 (`src/evaluation.py`), giao diện web (`src/app.py`), đánh giá bổ sung (`src/eval_advanced.py`), kiểm tra bài nộp (ZIP).
-- **Huỳnh Mai Hải Đăng**: thành viên nhóm.
+- **Huỳnh Mai Hải Đăng**: thiết kế công cụ khoanh vùng tìm kiếm (`src/image_crop.py`, `src/crop_component.py`), làm slide báo cáo.
 - **Chung**: rà nhãn chéo, chốt 10 truy vấn, README.
 
 ## 2. Cấu trúc thư mục
@@ -26,9 +26,11 @@ image-similarity-retrieval/
 │   ├── evaluation.py        # hàm tính Hit@5
 │   ├── eval_advanced.py     # bảng Hit@5, P@5, MRR cho giao diện
 │   ├── run_all.py           # chạy cả hai phương pháp trên 10 truy vấn
-│   └── demo.py              # demo với ảnh bất kỳ
-├── src/app.py               # giao diện web (Streamlit)
-├── results/                 # histogram_results.csv, clip_results.csv, evaluation.csv, metrics.csv
+│   ├── demo.py              # demo Top-5 với ảnh bất kỳ
+│   ├── app.py               # giao diện web (Streamlit)
+│   ├── image_crop.py        # tiện ích xử lý ảnh và tọa độ vùng chọn
+│   └── crop_component.py    # thành phần giao diện chọn vùng ảnh
+├── results/                 # CSV kết quả đánh giá và ảnh minh họa do các lệnh tạo ra
 ├── requirements.txt
 └── README.md
 ```
@@ -41,17 +43,20 @@ cd image-similarity-retrieval
 pip install -r requirements.txt
 ```
 
-Chạy từ thư mục gốc của dự án:
+Chạy các lệnh sau từ thư mục gốc của dự án:
 
 ```bash
-python src/run_all.py                 # HSV + CLIP trên 10 truy vấn, lưu vào results/
-python src/run_all.py --skip-clip     # chỉ HSV
-streamlit run src/app.py              # giao diện web
-python src/eval_advanced.py           # cập nhật bảng kết quả trên giao diện (sau run_all.py)
-python src/demo.py duong_dan_anh.jpg  # Top-5 của cả hai phương pháp cho một ảnh bất kỳ
+python src/run_all.py                       # HSV (Correlation + Bhattacharyya) và CLIP trên 10 truy vấn
+python src/run_all.py --skip-clip           # chỉ chạy HSV, không tải mô hình CLIP
+python src/eval_advanced.py                 # tính Hit@5, Precision@5, MRR từ các CSV kết quả
+python src/demo.py dataset/images/img_01.jpg # lưu ảnh minh họa Top-5 vào results/
+python src/demo.py dataset/images/img_01.jpg --show # đồng thời mở ảnh kết quả
+streamlit run src/app.py                    # khởi chạy giao diện web
 ```
 
-Lần đầu chạy CLIP cần mạng để tải mô hình.
+`run_all.py` cần 50 ảnh trong `dataset/images/` và các nhãn truy vấn trong `dataset/queries/queries.csv`. Kết quả được ghi vào `results/histogram_results.csv`, `results/histogram_bhattacharyya_results.csv`, `results/clip_results.csv`, `results/evaluation.csv` và `results/metrics.csv`. Lệnh `eval_advanced.py` tạo `results/evaluation_advanced.csv`.
+
+Lần đầu chạy CLIP cần kết nối mạng để tải mô hình `openai/clip-vit-base-patch32`. Giao diện Streamlit cũng tải mô hình CLIP khi khởi chạy lần đầu; giao diện hỗ trợ tìm kiếm bằng ảnh hoặc mô tả văn bản và khoanh vùng ảnh để truy vấn.
 
 ## 4. Phương pháp
 
