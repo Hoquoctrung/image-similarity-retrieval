@@ -1,11 +1,11 @@
 query_id,relevant_ids,top5,hit,first_correct_rank,precision_at_5,recall_at_5
-img_01,img_02;img_03;img_04;img_05,img_47;img_34;img_45;img_11;img_44,0,12,0.0,0.0
-img_06,img_07;img_08;img_09;img_10,img_50;img_15;img_34;img_36;img_41,0,17,0.0,0.0
+img_01,img_02;img_03;img_04;img_05,img_47;img_34;img_45;img_11;img_44,0,11,0.0,0.0
+img_06,img_07;img_08;img_09;img_10,img_25;img_30;img_01;img_11;img_43,0,6,0.0,0.0
 img_11,img_12;img_13;img_14;img_15,img_26;img_07;img_15;img_45;img_01,1,3,0.2,0.25
 img_16,img_17;img_18;img_19;img_20,img_21;img_09;img_08;img_47;img_03,0,8,0.0,0.0
 img_21,img_22;img_23;img_24;img_25,img_07;img_37;img_25;img_32;img_41,1,3,0.2,0.25
-img_26,img_27;img_28;img_29;img_30,img_07;img_11;img_24;img_48;img_45,0,13,0.0,0.0
+img_26,img_27;img_28;img_29;img_30,img_07;img_11;img_24;img_48;img_45,0,12,0.0,0.0
 img_31,img_32;img_33;img_34;img_35,img_30;img_01;img_10;img_03;img_20,0,24,0.0,0.0
 img_36,img_37;img_38;img_39;img_40,img_38;img_37;img_40;img_45;img_34,1,1,0.6,0.75
-img_41,img_42;img_43;img_44;img_45,img_50;img_06;img_36;img_38;img_37,0,13,0.0,0.0
+img_41,img_42;img_43;img_44;img_45,img_50;img_36;img_38;img_37;img_34,0,12,0.0,0.0
 img_46,img_47;img_48;img_49;img_50,img_35;img_28;img_49;img_47;img_24,1,3,0.4,0.5
