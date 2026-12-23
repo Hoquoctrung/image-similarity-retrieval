@@ -26,7 +26,8 @@ image-similarity-retrieval/
 │   ├── evaluation.py        # hàm tính Hit@5
 │   ├── run_all.py           # chạy cả hai phương pháp trên 10 truy vấn
 │   └── demo.py              # demo với ảnh bất kỳ
-├── results/                 # histogram_results.csv, clip_results.csv, evaluation.csv
+├── app/streamlit_app.py     # giao diện web
+├── results/                 # histogram_results.csv, clip_results.csv, evaluation.csv, metrics.csv
 ├── requirements.txt
 └── README.md
 ```
@@ -54,7 +55,7 @@ Lần đầu chạy CLIP cần mạng để tải mô hình.
 
 1. **HSV Color Histogram** (`src/histogram.py`): chuyển ảnh từ BGR sang HSV (OpenCV), histogram 3 chiều `8 × 8 × 8 = 512` bin, chuẩn hóa **L1**. Độ tương đồng chính là **Correlation**; chạy thêm **Bhattacharyya** để so sánh.
 2. **CLIP Embedding** (`src/clip_embedding.py`): mô hình `openai/clip-vit-base-patch32` qua thư viện `transformers`, vector ảnh chuẩn hóa **L2**, độ tương đồng **cosine**.
-3. **Đánh giá** (`src/evaluation.py`, `src/run_all.py`): **Hit@5** = số truy vấn có ít nhất 1 ảnh đúng trong 5 kết quả đầu, trên 10 truy vấn. Chính ảnh truy vấn bị loại khỏi kết quả. Ngoài ra ghi thứ hạng của ảnh đúng đầu tiên (`first_correct_rank`).
+3. **Đánh giá** (`src/evaluation.py`, `src/run_all.py`): Ngoài Hit@5 còn tính Precision@5, Recall@5 và MRR. **Hit@5** = số truy vấn có ít nhất 1 ảnh đúng trong 5 kết quả đầu, trên 10 truy vấn. Chính ảnh truy vấn bị loại khỏi kết quả. Ngoài ra ghi thứ hạng của ảnh đúng đầu tiên (`first_correct_rank`).
 
 ## 5. Bảng 10 truy vấn
 
@@ -73,24 +74,19 @@ Lần đầu chạy CLIP cần mạng để tải mô hình.
 
 ## 6. Kết quả thực nghiệm & Nhận xét
 
-| Phương pháp                   | Độ đo         | Hit@5 | 
-| :---------------------------- | :------------ | :---: | 
-| HSV Color Histogram (`8x8x8`) | Correlation   | 4/10  |
-| HSV Color Histogram (`8x8x8`) | Bhattacharyya | 4/10  |
-| CLIP Embedding                | Cosine        | 8/10  |
-
-| Phương pháp       | Precision@5 | Recall@5 | MRR  |
-| :---------------- | :---------: | :------: | :--: |
-| HSV Correlation   |    0,14     |   0,18   | 0,25 |
-| CLIP Cosine       |    0,50     |   0,63   | 0,78 |
+| Phương pháp     | Độ đo         | Hit@5 | Precision@5 | Recall@5 | MRR  |
+| :-------------- | :------------ | :---: | :---------: | :------: | :--: |
+| HSV (`8x8x8`)   | Correlation   | 4/10  |    0,14     |   0,18   | 0,26 |
+| HSV (`8x8x8`)   | Bhattacharyya | 4/10  |    0,14     |   0,18   | 0,30 |
+| CLIP Embedding  | Cosine        | 9/10  |    0,52     |   0,65   | 0,91 |
 
 Mỗi truy vấn có 4 ảnh đúng nên Precision@5 tối đa là 0,8.
 
-- **Nhận xét chung:** HSV đạt Hit@5 = 4/10 với cả hai độ đo, xấp xỉ mức chọn ngẫu nhiên (~3,6/10), hạng trung vị của ảnh đúng đầu tiên là 10, không tốt hơn chọn ngẫu nhiên (~8). Histogram chỉ mô tả phân bố màu, không phản ánh hoạt động của người trong ảnh. CLIP đạt 8/10, ảnh đúng đứng hạng 1 ở 7/10 truy vấn, vì embedding mã hóa ngữ nghĩa cảnh và vật thể. Với 10 truy vấn, mỗi truy vấn chiếm 10% nên kết quả chỉ mang tính tham khảo.
-- **Ca truy vấn tốt:** img_31 (làm vườn). CLIP trả về 4 ảnh đúng ở bốn vị trí đầu (img_33, img_32, img_35, img_34); HSV trả về toàn ảnh nhóm khác và phải xuống hạng 24 mới gặp ảnh đúng.
-- **Ca truy vấn hạn chế:** img_06 (ăn cơm quanh bàn). Top-5 của CLIP có 4/5 ảnh thuộc nhóm tiệc sinh nhật; ảnh đúng đầu tiên đứng hạng 6, sát ngưỡng top-5. Hai nhóm cùng có bàn ăn, thức ăn và người ngồi quanh bàn; dấu hiệu phân biệt (bánh kem, nến, đồ trang trí) chiếm phần nhỏ của ảnh nên embedding toàn ảnh dễ nhầm. HSV cũng thất bại (hạng 17).
-- **Hạn chế dữ liệu:** `img_06` thuộc nhóm ăn cơm nhưng có nón sinh nhật và bóng bay, nên dễ lẫn với nhóm tiệc sinh nhật.
-- **Hướng cải thiện:** kết hợp truy vấn văn bản (ví dụ "birthday cake") hoặc đặc trưng theo vùng ảnh.
+- **Nhận xét chung:** HSV đạt Hit@5 = 4/10, xấp xỉ mức chọn ngẫu nhiên (~3,6/10); hạng trung vị của ảnh đúng đầu tiên là 7, gần với ngẫu nhiên (~8). Histogram chỉ mô tả phân bố màu, không phản ánh hoạt động của người trong ảnh. CLIP đạt 9/10, ảnh đúng đứng hạng 1 ở 9/10 truy vấn, vì embedding mã hóa ngữ nghĩa cảnh và vật thể. Với 10 truy vấn, mỗi truy vấn chiếm 10% nên kết quả chỉ mang tính tham khảo.
+- **Ca truy vấn tốt:** img_31 (làm vườn). CLIP trả về 4 ảnh đúng ở bốn vị trí đầu (img_33, img_32, img_35, img_34); HSV phải xuống hạng 24 mới gặp ảnh đúng.
+- **Ca truy vấn hạn chế:** img_21 (chơi board game). CLIP không có ảnh đúng trong Top-5, ảnh đúng đầu tiên đứng hạng 8. Ảnh chụp xa, bàn cờ chiếm phần nhỏ và có người đang đọc sách. HSV lại có ảnh đúng ở hạng 3, khả năng do trùng tông màu hơn là hiểu hoạt động.
+- **Thay đổi dữ liệu:** `img_06` ban đầu có nón sinh nhật và bóng bay, dễ lẫn với nhóm tiệc sinh nhật, nên được thay sau khi đã xem kết quả lần đầu. Trước khi thay, CLIP đạt Hit@5 = 8/10, Precision@5 = 0,50, MRR = 0,78.
+- **Hướng cải thiện:** kết hợp truy vấn văn bản (ví dụ "board game") hoặc đặc trưng theo vùng ảnh.
 
 ## 7. Nguồn ảnh
 
