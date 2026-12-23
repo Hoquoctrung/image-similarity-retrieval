@@ -8,6 +8,7 @@
 
 - **Hồ Quốc Trung**: thu thập 25 ảnh nhóm 1–5 (`img_01` – `img_25`), pipeline CLIP (`src/clip_embedding.py`), chạy thí nghiệm (`src/run_all.py`), demo (`src/demo.py`) và quay video báo cáo.
 - **Nguyễn Quốc Đạt**: thu thập 25 ảnh nhóm 6–10 (`img_26` – `img_50`), hoàn thiện `dataset/metadata.csv`, pipeline HSV Histogram (`src/histogram.py`), truy vấn (`src/retrieval.py`), hàm Hit@5 (`src/evaluation.py`), kiểm tra bài nộp (ZIP).
+- **Huỳnh Mai Hải Đăng**: thành viên nhóm.
 - **Chung**: rà nhãn chéo, chốt 10 truy vấn, README.
 
 ## 2. Cấu trúc thư mục
