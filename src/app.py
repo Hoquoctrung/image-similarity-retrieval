@@ -69,7 +69,7 @@ def load_system():
     return image_files, meta_map, hsv_features, clip_features, model, processor, device
 
 
-def search_by_image(query_pil, method, top_k, hsv_features, clip_features, model, processor, device):
+def search_by_image(query_pil, method, top_k, hsv_features, clip_features, model, processor, device, query_id=None):
     scores = []
     if method == "CLIP Embedding (Cosine)":
         inputs = processor(images=query_pil.convert("RGB"), return_tensors="pt").to(device)
@@ -93,7 +93,8 @@ def search_by_image(query_pil, method, top_k, hsv_features, clip_features, model
                 dist = float(cv2.compareHist(q_hist, hist, cv2.HISTCMP_BHATTACHARYYA))
                 scores.append((img_id, 1.0 - dist))  # đổi sang điểm càng cao càng giống
         scores.sort(key=lambda x: x[1], reverse=True)
-    return scores[:top_k]
+    # Loại chính ảnh truy vấn (giống cách đánh giá trong báo cáo)
+    return [s for s in scores if s[0] != query_id][:top_k]
 
 
 def search_by_text(text_query, top_k, clip_features, model, processor, device):
@@ -136,8 +137,10 @@ if mode == "Tìm bằng Hình ảnh (Image-to-Image)":
         )
 
         query_img = None
+        query_id = None
         if src_choice == "Chọn từ dataset (50 ảnh)":
             selected_file = st.selectbox("Ảnh truy vấn:", image_files, index=5)  # mặc định img_06.jpg
+            query_id = os.path.splitext(selected_file)[0]
             query_img = Image.open(os.path.join(IMAGES_DIR, selected_file)).convert("RGB")
         else:
             uploaded = st.file_uploader("Tải ảnh lên (jpg, png):", type=["jpg", "jpeg", "png"])
@@ -150,7 +153,7 @@ if mode == "Tìm bằng Hình ảnh (Image-to-Image)":
     with col_right:
         st.subheader(f"Top-{top_k} ảnh tương đồng nhất ({method})")
         if query_img is not None:
-            results = search_by_image(query_img, method, top_k, hsv_features, clip_features, model, processor, device)
+            results = search_by_image(query_img, method, top_k, hsv_features, clip_features, model, processor, device, query_id)
             cols = st.columns(min(top_k, 5))
             for idx, (img_id, score) in enumerate(results):
                 img_path = os.path.join(IMAGES_DIR, f"{img_id}.jpg")

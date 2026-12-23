@@ -7,7 +7,7 @@
 ## 1. Thành viên nhóm & Phân công
 
 - **Hồ Quốc Trung**: thu thập 25 ảnh nhóm 1–5 (`img_01` – `img_25`), pipeline CLIP (`src/clip_embedding.py`), chạy thí nghiệm (`src/run_all.py`), demo (`src/demo.py`) và quay video báo cáo.
-- **Nguyễn Quốc Đạt**: thu thập 25 ảnh nhóm 6–10 (`img_26` – `img_50`), hoàn thiện `dataset/metadata.csv`, pipeline HSV Histogram (`src/histogram.py`), truy vấn (`src/retrieval.py`), hàm Hit@5 (`src/evaluation.py`), kiểm tra bài nộp (ZIP).
+- **Nguyễn Quốc Đạt**: thu thập 25 ảnh nhóm 6–10 (`img_26` – `img_50`), hoàn thiện `dataset/metadata.csv`, pipeline HSV Histogram (`src/histogram.py`), truy vấn (`src/retrieval.py`), hàm Hit@5 (`src/evaluation.py`), giao diện web (`src/app.py`), đánh giá bổ sung (`src/eval_advanced.py`), kiểm tra bài nộp (ZIP).
 - **Huỳnh Mai Hải Đăng**: thành viên nhóm.
 - **Chung**: rà nhãn chéo, chốt 10 truy vấn, README.
 
@@ -24,9 +24,10 @@ image-similarity-retrieval/
 │   ├── clip_embedding.py    # embedding CLIP (chuẩn hóa L2), Top-K theo cosine
 │   ├── retrieval.py         # Top-K bằng HSV, loại chính ảnh truy vấn
 │   ├── evaluation.py        # hàm tính Hit@5
+│   ├── eval_advanced.py     # bảng Hit@5, P@5, MRR cho giao diện
 │   ├── run_all.py           # chạy cả hai phương pháp trên 10 truy vấn
 │   └── demo.py              # demo với ảnh bất kỳ
-├── app/streamlit_app.py     # giao diện web
+├── src/app.py               # giao diện web (Streamlit)
 ├── results/                 # histogram_results.csv, clip_results.csv, evaluation.csv, metrics.csv
 ├── requirements.txt
 └── README.md
@@ -45,7 +46,8 @@ Chạy từ thư mục gốc của dự án:
 ```bash
 python src/run_all.py                 # HSV + CLIP trên 10 truy vấn, lưu vào results/
 python src/run_all.py --skip-clip     # chỉ HSV
-streamlit run app/streamlit_app.py    # giao diện web
+streamlit run src/app.py              # giao diện web
+python src/eval_advanced.py           # cập nhật bảng kết quả trên giao diện (sau run_all.py)
 python src/demo.py duong_dan_anh.jpg  # Top-5 của cả hai phương pháp cho một ảnh bất kỳ
 ```
 
