@@ -45,10 +45,23 @@ def run_method(name, gt, rank_fn):
             "top5": ";".join(top5),
             "hit": int(any(p in rel for p in top5)),
             "first_correct_rank": first_rank(ranked, rel),
+            "precision_at_5": len(rel & set(top5)) / 5,
+            "recall_at_5": len(rel & set(top5)) / len(rel),
         })
     hits = sum(r["hit"] for r in rows)
     print(f"[{name}] Hit@5 = {hit_at_5(preds, gt):.2f} ({hits}/{len(rows)})")
     return pd.DataFrame(rows)
+
+
+def summarize(name, df):
+    return {"method": name, "hit_at_5": df["hit"].mean(), "precision_at_5": df["precision_at_5"].mean(),
+            "recall_at_5": df["recall_at_5"].mean(), "mrr": (1 / df["first_correct_rank"]).mean()}
+
+
+def save_metrics(rows):
+    table = pd.DataFrame(rows).round(3)
+    print(table.to_string(index=False))
+    table.to_csv(os.path.join(RESULTS_DIR, "metrics.csv"), index=False)
 
 
 def main(argv=None):
@@ -74,7 +87,9 @@ def main(argv=None):
                          lambda q: topk_hsv(qpath(q), q, ids, feats, k=len(ids), metric="bhattacharyya"))
     bhat_df.to_csv(os.path.join(RESULTS_DIR, "histogram_bhattacharyya_results.csv"), index=False)
 
+    metrics = [summarize("HSV correlation", hist_df), summarize("HSV bhattacharyya", bhat_df)]
     if args.skip_clip:
+        save_metrics(metrics)
         return
 
     from clip_embedding import MODEL_NAME, build_clip_gallery, topk_clip
@@ -83,6 +98,8 @@ def main(argv=None):
     clip_df = run_method(f"CLIP {MODEL_NAME} - cosine", gt,
                          lambda q: topk_clip(qpath(q), q, c_ids, c_feats, k=len(c_ids)))
     clip_df.to_csv(os.path.join(RESULTS_DIR, "clip_results.csv"), index=False)
+
+    save_metrics(metrics + [summarize("CLIP cosine", clip_df)])
 
     merged = hist_df.rename(columns={"top5": "top5_hist", "hit": "hit_hist", "first_correct_rank": "rank_hist"}).merge(
         clip_df[["query_id", "top5", "hit", "first_correct_rank"]].rename(

@@ -43,6 +43,7 @@ Chạy từ thư mục gốc của dự án:
 ```bash
 python src/run_all.py                 # HSV + CLIP trên 10 truy vấn, lưu vào results/
 python src/run_all.py --skip-clip     # chỉ HSV
+streamlit run app/streamlit_app.py    # giao diện web
 python src/demo.py duong_dan_anh.jpg  # Top-5 của cả hai phương pháp cho một ảnh bất kỳ
 ```
 
@@ -77,9 +78,17 @@ Lần đầu chạy CLIP cần mạng để tải mô hình.
 | HSV Color Histogram (`8x8x8`) | Bhattacharyya | 4/10  |
 | CLIP Embedding                | Cosine        | 8/10  |
 
-- **Nhận xét chung:** HSV đạt Hit@5 = 4/10 với cả hai độ đo, xấp xỉ mức chọn ngẫu nhiên (~3,6/10), hạng trung vị 10,0 cũng bằng kỳ vọng ngẫu nhiên (~10). Histogram chỉ mô tả phân bố màu, không phản ánh hoạt động của người trong ảnh. CLIP đạt 8/10, ảnh đúng đứng hạng 1 ở 7/10 truy vấn, vì embedding mã hóa ngữ nghĩa cảnh và vật thể. Với 10 truy vấn, mỗi truy vấn chiếm 10% nên kết quả chỉ mang tính tham khảo.
+| Phương pháp       | Precision@5 | Recall@5 | MRR  |
+| :---------------- | :---------: | :------: | :--: |
+| HSV Correlation   |    0,14     |   0,18   | 0,25 |
+| CLIP Cosine       |    0,50     |   0,63   | 0,78 |
+
+Mỗi truy vấn có 4 ảnh đúng nên Precision@5 tối đa là 0,8.
+
+- **Nhận xét chung:** HSV đạt Hit@5 = 4/10 với cả hai độ đo, xấp xỉ mức chọn ngẫu nhiên (~3,6/10), hạng trung vị của ảnh đúng đầu tiên là 10, không tốt hơn chọn ngẫu nhiên (~8). Histogram chỉ mô tả phân bố màu, không phản ánh hoạt động của người trong ảnh. CLIP đạt 8/10, ảnh đúng đứng hạng 1 ở 7/10 truy vấn, vì embedding mã hóa ngữ nghĩa cảnh và vật thể. Với 10 truy vấn, mỗi truy vấn chiếm 10% nên kết quả chỉ mang tính tham khảo.
 - **Ca truy vấn tốt:** img_31 (làm vườn). CLIP trả về 4 ảnh đúng ở bốn vị trí đầu (img_33, img_32, img_35, img_34); HSV trả về toàn ảnh nhóm khác và phải xuống hạng 24 mới gặp ảnh đúng.
 - **Ca truy vấn hạn chế:** img_06 (ăn cơm quanh bàn). Top-5 của CLIP có 4/5 ảnh thuộc nhóm tiệc sinh nhật; ảnh đúng đầu tiên đứng hạng 6, sát ngưỡng top-5. Hai nhóm cùng có bàn ăn, thức ăn và người ngồi quanh bàn; dấu hiệu phân biệt (bánh kem, nến, đồ trang trí) chiếm phần nhỏ của ảnh nên embedding toàn ảnh dễ nhầm. HSV cũng thất bại (hạng 17).
+- **Hạn chế dữ liệu:** `img_06` thuộc nhóm ăn cơm nhưng có nón sinh nhật và bóng bay, nên dễ lẫn với nhóm tiệc sinh nhật.
 - **Hướng cải thiện:** kết hợp truy vấn văn bản (ví dụ "birthday cake") hoặc đặc trưng theo vùng ảnh.
 
 ## 7. Nguồn ảnh
