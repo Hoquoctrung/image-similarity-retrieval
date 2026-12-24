@@ -58,11 +58,20 @@ streamlit run src/app.py                    # khởi chạy giao diện web
 
 Lần đầu chạy CLIP cần kết nối mạng để tải mô hình `openai/clip-vit-base-patch32`. Giao diện Streamlit cũng tải mô hình CLIP khi khởi chạy lần đầu; giao diện hỗ trợ tìm kiếm bằng ảnh hoặc mô tả văn bản và khoanh vùng ảnh để truy vấn.
 
+### Giao diện web
+
+- **Tìm bằng hình ảnh:** chọn ảnh trong dataset hoặc tải ảnh từ máy, chọn CLIP, HSV Correlation hoặc HSV Bhattacharyya, chỉnh số ảnh trả về (Top-K).
+- **Khoanh vùng:** nhấn giữ chuột trên ảnh ở mục “Khoanh vùng tìm kiếm” rồi kéo để chỉ tìm theo vùng đã chọn; nút “Toàn ảnh” để bỏ vùng chọn.
+- **Tìm bằng văn bản:** nhập mô tả (tiếng Anh cho kết quả tốt hơn).
+- Khi tìm bằng toàn bộ một ảnh trong dataset, chính ảnh truy vấn đứng hạng 1. Bảng đánh giá ở mục 6 vẫn loại ảnh truy vấn.
+- Khoanh vùng và tìm bằng văn bản là tính năng bổ sung, chưa được đánh giá định lượng.
+- Cần Streamlit bản mới (từ 1.51); nếu khoanh vùng không hiện, chạy `pip install -U streamlit`.
+
 ## 4. Phương pháp
 
 1. **HSV Color Histogram** (`src/histogram.py`): chuyển ảnh từ BGR sang HSV (OpenCV), histogram 3 chiều `8 × 8 × 8 = 512` bin, chuẩn hóa **L1**. Độ tương đồng chính là **Correlation**; chạy thêm **Bhattacharyya** để so sánh.
 2. **CLIP Embedding** (`src/clip_embedding.py`): mô hình `openai/clip-vit-base-patch32` qua thư viện `transformers`, vector ảnh chuẩn hóa **L2**, độ tương đồng **cosine**.
-3. **Đánh giá** (`src/evaluation.py`, `src/run_all.py`): Ngoài Hit@5 còn tính Precision@5, Recall@5 và MRR. **Hit@5** = số truy vấn có ít nhất 1 ảnh đúng trong 5 kết quả đầu, trên 10 truy vấn. Chính ảnh truy vấn bị loại khỏi kết quả. Ngoài ra ghi thứ hạng của ảnh đúng đầu tiên (`first_correct_rank`).
+3. **Đánh giá** (`src/evaluation.py`, `src/run_all.py`): Ngoài Hit@5 còn tính Precision@5, Recall@5 và MRR. **Hit@5** = số truy vấn có ít nhất 1 ảnh đúng trong 5 kết quả đầu, trên 10 truy vấn. Khi đánh giá, chính ảnh truy vấn bị loại khỏi kết quả. Ngoài ra ghi thứ hạng của ảnh đúng đầu tiên (`first_correct_rank`).
 
 ## 5. Bảng 10 truy vấn
 
@@ -93,7 +102,7 @@ Mỗi truy vấn có 4 ảnh đúng nên Precision@5 tối đa là 0,8.
 - **Ca truy vấn tốt:** img_31 (làm vườn). CLIP trả về 4 ảnh đúng ở bốn vị trí đầu (img_33, img_32, img_35, img_34); HSV phải xuống hạng 24 mới gặp ảnh đúng.
 - **Ca truy vấn hạn chế:** img_21 (chơi board game). CLIP không có ảnh đúng trong Top-5, ảnh đúng đầu tiên đứng hạng 8. Ảnh chụp xa, bàn cờ chiếm phần nhỏ và có người đang đọc sách. HSV lại có ảnh đúng ở hạng 3, khả năng do trùng tông màu hơn là hiểu hoạt động.
 - **Thay đổi dữ liệu:** `img_06` ban đầu có nón sinh nhật và bóng bay, dễ lẫn với nhóm tiệc sinh nhật, nên được thay sau khi đã xem kết quả lần đầu. Trước khi thay, CLIP đạt Hit@5 = 8/10, Precision@5 = 0,50, MRR = 0,78.
-- **Hướng cải thiện:** kết hợp truy vấn văn bản (ví dụ "board game") hoặc đặc trưng theo vùng ảnh.
+- **Hướng cải thiện:** kết hợp truy vấn văn bản (ví dụ "board game") hoặc đánh giá định lượng việc tìm theo vùng ảnh.
 
 ## 7. Nguồn ảnh
 
